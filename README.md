@@ -42,6 +42,20 @@ armazena a data como `timestamp`; para exibi-la no formato brasileiro:
 SELECT to_char(data_hora, 'DD-MM-YYYY HH24:MI') AS data_hora
 FROM eventos;
 ```
+## Endpoints da API
+
+A API utiliza o endereço base '/api/events':
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| GET | '/api/events?page=0&size=10' | Lista eventos com paginação |
+| GET | '/api/events/{id}' | Consulta um evento |
+| POST | '/api/events' | Cadastra um evento |
+| PUT | '/api/events/{id}' | Atualiza um evento |
+| DELETE | '/api/events/{id}' | Exclui logicamente um evento |
+
+A documentação interativa está disponível no Swagger após iniciar o backend:
+http://localhost:8080/swagger-ui.html
 
 ## Como executar
 
