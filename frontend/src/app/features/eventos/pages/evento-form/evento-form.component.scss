@@ -13,6 +13,30 @@ fieldset {
   min-width: 0;
 }
 
+.selecao-data {
+  margin-bottom: 20px;
+}
+
+.calendario {
+  max-width: 320px;
+}
+
+.dica-data {
+  margin: 8px 0 0;
+}
+
+.selecao-horario {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.selecao-horario select {
+  padding: 8px;
+  font: inherit;
+}
+
 .estado {
   display: flex;
   flex-direction: column;

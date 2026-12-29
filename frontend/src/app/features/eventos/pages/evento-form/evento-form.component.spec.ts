@@ -80,7 +80,7 @@ describe('EventoFormComponent', () => {
     const requisicao = http.expectOne('/api/events');
     expect(requisicao.request.method).toBe('POST');
     expect(requisicao.request.body).toEqual({
-      titulo: evento.titulo, descricao: null, dataHora: evento.dataHora, local: evento.local
+      titulo: evento.titulo, descricao: null, dataHora: '2099-10-15T14:00', local: evento.local
     });
     expect(componente.salvando).toBeTrue();
     requisicao.flush(evento);
@@ -93,13 +93,13 @@ describe('EventoFormComponent', () => {
     expect(componente.carregando).toBeTrue();
     http.expectOne('/api/events/1').flush(evento);
     fixture.detectChanges();
-    expect(componente.formulario.controls.dataHora.value).toBe(evento.dataHora);
+    expect(componente.formulario.controls.dataHora.value).toBe('2099-10-15T14:00');
     expect(componente.formulario.controls.descricao.value).toBe('');
     componente.formulario.controls.titulo.setValue('Título atualizado');
     componente.salvar();
     const requisicao = http.expectOne('/api/events/1');
     expect(requisicao.request.method).toBe('PUT');
-    expect(requisicao.request.body.dataHora).toBe(evento.dataHora);
+    expect(requisicao.request.body.dataHora).toBe('2099-10-15T14:00');
     expect(requisicao.request.body.titulo).toBe('Título atualizado');
     requisicao.flush({ ...evento, titulo: 'Título atualizado' });
     expect(router.navigate).toHaveBeenCalledWith(['/events']);
@@ -117,17 +117,74 @@ describe('EventoFormComponent', () => {
     expect(componente.formulario.controls.titulo.value).toBe(evento.titulo);
   });
 
-  it('preserva a precisão da data original ao editar outros campos', () => {
+  it('exibe e envia somente horas e minutos ao editar uma data com segundos', () => {
     iniciar('1');
     const dataHora = '2099-10-15T14:00:00.123456';
     http.expectOne('/api/events/1').flush({ ...evento, dataHora });
     fixture.detectChanges();
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="datetime-local"]');
-    expect(input.value).toBe('2099-10-15T14:00:00.123');
+    expect(input.step).toBe('60');
+    expect(input.value).toBe('2099-10-15T14:00');
     componente.formulario.controls.titulo.setValue('Título atualizado');
     componente.salvar();
     const requisicao = http.expectOne('/api/events/1');
-    expect(requisicao.request.body.dataHora).toBe(dataHora);
+    expect(requisicao.request.body.dataHora).toBe('2099-10-15T14:00');
+    requisicao.flush(evento);
+  });
+
+  it('permite abrir o calendário e selecionar data mantendo o horário digitado', () => {
+    iniciar();
+    componente.formulario.controls.dataHora.setValue('2099-10-15T14:30');
+    fixture.detectChanges();
+    const botao: HTMLButtonElement = fixture.nativeElement.querySelector('[aria-controls="calendario-evento"]');
+    botao.click();
+    fixture.detectChanges();
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+    const dia: HTMLElement = fixture.nativeElement.querySelector('[aria-label="16 de outubro de 2099"]');
+    expect(dia).not.toBeNull();
+    dia.click();
+    fixture.detectChanges();
+    expect(componente.formulario.controls.dataHora.value).toBe('2099-10-16T14:30');
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+    const hora: HTMLSelectElement = fixture.nativeElement.querySelector('#hora-evento');
+    const minuto: HTMLSelectElement = fixture.nativeElement.querySelector('#minuto-evento');
+    expect(hora.value).toBe('14');
+    expect(minuto.value).toBe('30');
+    hora.value = '08';
+    hora.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    minuto.value = '05';
+    minuto.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(componente.formulario.controls.dataHora.value).toBe('2099-10-16T08:05');
+    botao.click();
+    fixture.detectChanges();
+    expect(botao.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('inicia o horário em meia-noite ao selecionar uma data com campo vazio', () => {
+    iniciar();
+    const botao: HTMLButtonElement = fixture.nativeElement.querySelector('[aria-controls="calendario-evento"]');
+    botao.click();
+    fixture.detectChanges();
+    const hora: HTMLSelectElement = fixture.nativeElement.querySelector('#hora-evento');
+    expect(hora.disabled).toBeTrue();
+    componente.selecionarData(new Date(2099, 0, 3));
+    fixture.detectChanges();
+    expect(hora.disabled).toBeFalse();
+    expect(componente.formulario.controls.dataHora.value).toBe('2099-01-03T00:00');
+    expect(componente.formulario.controls.dataHora.valid).toBeTrue();
+  });
+
+  it('envia data e horário selecionados com precisão de minuto', () => {
+    iniciar('1');
+    http.expectOne('/api/events/1').flush({ ...evento, dataHora: '2099-10-15T14:00:00.123456' });
+    componente.selecionarData(new Date(2099, 10, 5));
+    componente.selecionarHorario('hora', '09');
+    componente.selecionarHorario('minuto', '45');
+    componente.salvar();
+    const requisicao = http.expectOne('/api/events/1');
+    expect(requisicao.request.body.dataHora).toBe('2099-11-05T09:45');
     requisicao.flush(evento);
   });
 

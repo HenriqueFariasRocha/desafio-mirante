@@ -30,12 +30,40 @@
 
   <mat-form-field appearance="outline">
     <mat-label>Data e hora</mat-label>
-    <input matInput type="datetime-local" step="0.001" formControlName="dataHora" required>
+    <input matInput type="datetime-local" lang="pt-BR" step="60" formControlName="dataHora" required>
+    <button mat-icon-button matSuffix type="button" (click)="calendarioAberto = !calendarioAberto"
+            [attr.aria-expanded]="calendarioAberto"
+            [attr.aria-label]="calendarioAberto ? 'Fechar calendário e horário' : 'Escolher data e horário'"
+            aria-controls="calendario-evento">
+      <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM5 7V6h14v1H5zm2 4h4v4H7v-4z"/>
+      </svg>
+    </button>
     <mat-error *ngIf="formulario.controls.dataHora.hasError('required')">Informe a data e a hora.</mat-error>
     <mat-error *ngIf="formulario.controls.dataHora.hasError('dataInvalida')">
       Informe uma data e hora no presente ou futuro.
     </mat-error>
   </mat-form-field>
+
+  <div *ngIf="calendarioAberto" id="calendario-evento" class="selecao-data">
+    <div class="calendario">
+      <mat-calendar [selected]="dataSelecionada" [startAt]="dataSelecionada"
+                    (selectedChange)="selecionarData($event)"></mat-calendar>
+    </div>
+    <div class="selecao-horario">
+      <label for="hora-evento">Hora</label>
+      <select #hora id="hora-evento" [disabled]="!dataSelecionada || salvando"
+              (change)="selecionarHorario('hora', hora.value)">
+        <option *ngFor="let opcao of horas" [value]="opcao" [selected]="opcao === horaSelecionada">{{ opcao }}</option>
+      </select>
+      <label for="minuto-evento">Minuto</label>
+      <select #minuto id="minuto-evento" [disabled]="!dataSelecionada || salvando"
+              (change)="selecionarHorario('minuto', minuto.value)">
+        <option *ngFor="let opcao of minutos" [value]="opcao" [selected]="opcao === minutoSelecionado">{{ opcao }}</option>
+      </select>
+    </div>
+    <p class="dica-data">Escolha uma data e ajuste o horário. Você também pode digitar no campo acima.</p>
+  </div>
 
   <mat-form-field appearance="outline">
     <mat-label>Local</mat-label>

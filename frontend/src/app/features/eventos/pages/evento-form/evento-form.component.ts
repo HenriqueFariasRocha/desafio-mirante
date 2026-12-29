@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { DateAdapter, MAT_DATE_LOCALE, NativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerIntl } from '@angular/material/datepicker';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -24,10 +26,29 @@ const dataPresenteOuFutura: ValidatorFn = (controle: AbstractControl): Validatio
     : null;
 };
 
+function criarTextosCalendario(): MatDatepickerIntl {
+  const textos = new MatDatepickerIntl();
+  textos.calendarLabel = 'Calendário';
+  textos.prevMonthLabel = 'Mês anterior';
+  textos.nextMonthLabel = 'Próximo mês';
+  textos.prevYearLabel = 'Ano anterior';
+  textos.nextYearLabel = 'Próximo ano';
+  textos.prevMultiYearLabel = 'Anos anteriores';
+  textos.nextMultiYearLabel = 'Próximos anos';
+  textos.switchToMonthViewLabel = 'Escolher mês';
+  textos.switchToMultiYearViewLabel = 'Escolher mês e ano';
+  return textos;
+}
+
 @Component({
   selector: 'app-evento-form',
   templateUrl: './evento-form.component.html',
-  styleUrl: './evento-form.component.scss'
+  styleUrl: './evento-form.component.scss',
+  providers: [
+    { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' },
+    { provide: DateAdapter, useClass: NativeDateAdapter },
+    { provide: MatDatepickerIntl, useFactory: criarTextosCalendario }
+  ]
 })
 export class EventoFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -50,8 +71,56 @@ export class EventoFormComponent implements OnInit {
   erroCarregamento = '';
   erroSalvamento = '';
   errosCampos: string[] = [];
-  private dataHoraOriginal = '';
-  private dataHoraExibida = '';
+  calendarioAberto = false;
+  readonly horas = Array.from({ length: 24 }, (_, indice) => String(indice).padStart(2, '0'));
+  readonly minutos = Array.from({ length: 60 }, (_, indice) => String(indice).padStart(2, '0'));
+
+  get dataSelecionada(): Date | null {
+    const data = new Date(this.formulario.controls.dataHora.value);
+    return Number.isNaN(data.getTime()) ? null : data;
+  }
+
+  get horaSelecionada(): string {
+    return this.formulario.controls.dataHora.value.slice(11, 13) || '00';
+  }
+
+  get minutoSelecionado(): string {
+    return this.formulario.controls.dataHora.value.slice(14, 16) || '00';
+  }
+
+  selecionarHorario(parte: 'hora' | 'minuto', valor: string): void {
+    if (!this.dataSelecionada || !(parte === 'hora' ? this.horas : this.minutos).includes(valor)) {
+      return;
+    }
+
+    const controle = this.formulario.controls.dataHora;
+    const horario = controle.value.split('T')[1];
+    const hora = parte === 'hora' ? valor : horario.slice(0, 2);
+    const minuto = parte === 'minuto' ? valor : horario.slice(3, 5);
+    const novoHorario = `${hora}:${minuto}`;
+    const novaDataHora = `${controle.value.split('T')[0]}T${novoHorario}`;
+
+    controle.setValue(novaDataHora);
+    controle.markAsDirty();
+    controle.markAsTouched();
+  }
+
+  selecionarData(data: Date | null): void {
+    if (!data) {
+      return;
+    }
+    const ano = String(data.getFullYear()).padStart(4, '0');
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+    const dataFormatada = `${ano}-${mes}-${dia}`;
+    const controle = this.formulario.controls.dataHora;
+    const hora = controle.value.split('T')[1] || '00:00';
+    const novaDataHora = `${dataFormatada}T${hora}`;
+
+    controle.setValue(novaDataHora);
+    controle.markAsDirty();
+    controle.markAsTouched();
+  }
 
   ngOnInit(): void {
     const idParametro = this.rota.snapshot.paramMap.get('id');
@@ -77,13 +146,10 @@ export class EventoFormComponent implements OnInit {
       finalize(() => this.carregando = false)
     ).subscribe({
       next: evento => {
-        this.dataHoraOriginal = evento.dataHora;
-        // O campo datetime-local aceita no máximo três casas decimais.
-        this.dataHoraExibida = evento.dataHora.replace(/(\.\d{3})\d+$/, '$1');
         this.formulario.patchValue({
           titulo: evento.titulo,
           descricao: evento.descricao ?? '',
-          dataHora: this.dataHoraExibida,
+          dataHora: evento.dataHora.slice(0, 16),
           local: evento.local
         });
       },
@@ -112,9 +178,7 @@ export class EventoFormComponent implements OnInit {
     const dados: EventoRequest = {
       titulo: valores.titulo,
       descricao: valores.descricao || null,
-      dataHora: this.id !== null && valores.dataHora === this.dataHoraExibida
-        ? this.dataHoraOriginal
-        : valores.dataHora,
+      dataHora: valores.dataHora.slice(0, 16),
       local: valores.local
     };
     const requisicao = this.id === null

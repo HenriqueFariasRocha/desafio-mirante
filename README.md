@@ -34,6 +34,15 @@ desafio-mirante/
 | createdAt   | LocalDateTime        | preenchido automaticamente                |
 | updatedAt   | LocalDateTime        | atualizado automaticamente                |
 
+No formulário, a data e hora do evento são informadas até os minutos. Ao salvar
+um evento com segundos já existentes, o formulário os descarta. O PostgreSQL
+armazena a data como `timestamp`; para exibi-la no formato brasileiro:
+
+```sql
+SELECT to_char(data_hora, 'DD-MM-YYYY HH24:MI') AS data_hora
+FROM eventos;
+```
+
 ## Como executar
 
 > As instruções completas de build e execução (local e via Docker) serão adicionadas
