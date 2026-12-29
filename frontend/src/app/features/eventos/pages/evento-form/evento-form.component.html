@@ -1,1 +1,61 @@
-<p>evento-form works!</p>
+<h1>{{ id === null ? 'Novo evento' : 'Editar evento' }}</h1>
+
+<div *ngIf="carregando" class="estado" role="status">
+  <mat-spinner diameter="36" aria-label="Carregando evento"></mat-spinner>
+  <p>Carregando evento...</p>
+</div>
+
+<div *ngIf="erroCarregamento && !carregando" class="estado" role="alert">
+  <p>{{ erroCarregamento }}</p>
+  <button *ngIf="id !== null" mat-stroked-button type="button" (click)="carregarEvento()">
+    Tentar novamente
+  </button>
+  <a mat-button routerLink="/events">Voltar para eventos</a>
+</div>
+
+<form *ngIf="!carregando && !erroCarregamento" [formGroup]="formulario" (ngSubmit)="salvar()">
+  <fieldset [disabled]="salvando">
+  <mat-form-field appearance="outline">
+    <mat-label>Título</mat-label>
+    <input matInput formControlName="titulo" maxlength="100" required>
+    <mat-error *ngIf="formulario.controls.titulo.hasError('obrigatorio')">Informe o título.</mat-error>
+    <mat-error *ngIf="formulario.controls.titulo.hasError('maxlength')">Máximo de 100 caracteres.</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Descrição</mat-label>
+    <textarea matInput formControlName="descricao" maxlength="1000" rows="4"></textarea>
+    <mat-error *ngIf="formulario.controls.descricao.hasError('maxlength')">Máximo de 1000 caracteres.</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Data e hora</mat-label>
+    <input matInput type="datetime-local" step="0.001" formControlName="dataHora" required>
+    <mat-error *ngIf="formulario.controls.dataHora.hasError('required')">Informe a data e a hora.</mat-error>
+    <mat-error *ngIf="formulario.controls.dataHora.hasError('dataInvalida')">
+      Informe uma data e hora no presente ou futuro.
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Local</mat-label>
+    <input matInput formControlName="local" maxlength="200" required>
+    <mat-error *ngIf="formulario.controls.local.hasError('obrigatorio')">Informe o local.</mat-error>
+    <mat-error *ngIf="formulario.controls.local.hasError('maxlength')">Máximo de 200 caracteres.</mat-error>
+  </mat-form-field>
+  </fieldset>
+
+  <div *ngIf="erroSalvamento" class="erro" role="alert">
+    <p>{{ erroSalvamento }}</p>
+    <ul *ngIf="errosCampos.length">
+      <li *ngFor="let erro of errosCampos">{{ erro }}</li>
+    </ul>
+  </div>
+
+  <div class="acoes">
+    <button mat-flat-button color="primary" type="submit" [disabled]="salvando">
+      {{ salvando ? 'Salvando...' : 'Salvar' }}
+    </button>
+    <a mat-button routerLink="/events">Cancelar</a>
+  </div>
+</form>
