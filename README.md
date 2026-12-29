@@ -46,6 +46,15 @@ cd backend
 ```
 Swagger UI: http://localhost:8080/swagger-ui.html
 
+Para gerar apenas a imagem do backend:
+
+```bash
+docker build -t eventos-api ./backend
+```
+
+O container precisa de um PostgreSQL acessível. As variáveis `DB_HOST`, `DB_PORT`,
+`DB_NAME`, `DB_USER` e `DB_PASSWORD` configuram a conexão com o banco.
+
 ### Frontend (local)
 ```bash
 cd frontend
