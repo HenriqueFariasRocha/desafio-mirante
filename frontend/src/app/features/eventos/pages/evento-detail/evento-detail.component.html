@@ -1,1 +1,50 @@
-<p>evento-detail works!</p>
+<h1>Detalhes do evento</h1>
+
+<div *ngIf="carregando" class="estado" role="status">
+  <mat-spinner diameter="36" aria-label="Carregando evento"></mat-spinner>
+  <p>Carregando evento...</p>
+</div>
+
+<div *ngIf="erroCarregamento && !carregando" class="estado" role="alert">
+  <p>{{ erroCarregamento }}</p>
+  <button *ngIf="id !== null" mat-stroked-button type="button" (click)="carregarEvento()">
+    Tentar novamente
+  </button>
+  <a mat-button routerLink="/events">Voltar para eventos</a>
+</div>
+
+<mat-card *ngIf="evento && !carregando" class="detalhes">
+  <mat-card-header>
+    <mat-card-title>{{ evento.titulo }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <dl>
+      <dt>Data e hora</dt>
+      <dd>{{ evento.dataHora | date:'dd/MM/yyyy HH:mm' }}</dd>
+      <dt>Local</dt>
+      <dd>{{ evento.local }}</dd>
+      <dt>Descrição</dt>
+      <dd class="descricao">{{ evento.descricao || 'Nenhuma descrição informada.' }}</dd>
+    </dl>
+  </mat-card-content>
+  <mat-card-actions class="acoes">
+    <a mat-button routerLink="/events">Voltar</a>
+    <a mat-button color="primary" [routerLink]="['/events', evento.id, 'edit']"
+       *ngIf="!confirmandoExclusao">Editar</a>
+    <button mat-button color="warn" type="button" (click)="confirmarExclusao()"
+            *ngIf="!confirmandoExclusao">Excluir</button>
+  </mat-card-actions>
+
+  <mat-card-content *ngIf="confirmandoExclusao" class="confirmacao">
+    <p>Deseja excluir este evento?</p>
+    <p *ngIf="erroExclusao" class="erro" role="alert">{{ erroExclusao }}</p>
+    <div class="acoes">
+      <button mat-flat-button color="warn" type="button" [disabled]="excluindo" (click)="excluir()">
+        {{ excluindo ? 'Excluindo...' : 'Confirmar exclusão' }}
+      </button>
+      <button mat-button type="button" [disabled]="excluindo" (click)="cancelarExclusao()">
+        Cancelar
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>

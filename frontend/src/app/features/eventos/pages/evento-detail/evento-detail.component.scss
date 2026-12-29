@@ -1,0 +1,42 @@
+.detalhes {
+  max-width: 700px;
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.estado p {
+  margin: 0;
+}
+
+dt {
+  font-weight: 500;
+  margin-top: 16px;
+}
+
+dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.descricao {
+  white-space: pre-wrap;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.confirmacao {
+  padding-top: 16px;
+}
+
+.erro {
+  color: #b3261e;
+}
