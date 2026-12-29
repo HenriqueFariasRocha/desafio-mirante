@@ -46,7 +46,7 @@ cd backend
 ```
 Swagger UI: http://localhost:8080/swagger-ui.html
 
-Para gerar apenas a imagem do backend:
+Para gerar apenas a imagem do backend, a partir da raiz do projeto:
 
 ```bash
 docker build -t eventos-api ./backend
@@ -77,9 +77,29 @@ Para que a API funcione, os containers precisam estar na mesma rede Docker e
 o backend precisa ser acessível pelo nome `backend`.
 
 ### Via Docker Compose
+
+É necessário ter Docker e Docker Compose instalados. Na raiz do projeto:
+
 ```bash
+cp .env.example .env
 docker compose up --build
 ```
+
+O arquivo `.env` contém credenciais de exemplo para uso local; altere a senha
+antes de iniciar. Ele não deve ser enviado ao repositório.
+
+- Aplicação: http://localhost:4200
+- API: http://localhost:8080/api/events
+- Swagger: http://localhost:8080/swagger-ui.html
+
+As portas externas podem ser alteradas no `.env` por `FRONTEND_PORT` e
+`BACKEND_PORT`. O backend aguarda o banco ficar disponível antes de iniciar;
+após a subida dos containers, aguarde também a inicialização da API.
+
+Os dados do PostgreSQL ficam no volume `dados_postgres` e permanecem ao parar
+os containers. Para encerrar, use `docker compose down`. A senha, o usuário e
+o nome do banco são aplicados na inicialização de um volume novo; alterar o
+`.env` posteriormente não atualiza as credenciais do banco já existente.
 
 ## Status do desenvolvimento
 
