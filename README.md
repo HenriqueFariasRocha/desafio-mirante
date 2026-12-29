@@ -66,6 +66,16 @@ Aplicação: http://localhost:4200
 Em desenvolvimento, as requisições para `/api` são encaminhadas para o backend
 em `http://localhost:8080` pelo proxy do Angular.
 
+Para gerar apenas a imagem do frontend, a partir da raiz do projeto:
+
+```bash
+docker build -t eventos-frontend ./frontend
+```
+
+O Nginx da imagem encaminha `/api/` para o serviço `backend` na porta 8080.
+Para que a API funcione, os containers precisam estar na mesma rede Docker e
+o backend precisa ser acessível pelo nome `backend`.
+
 ### Via Docker Compose
 ```bash
 docker compose up --build
