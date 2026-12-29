@@ -5,7 +5,7 @@ Aplicação full-stack para cadastro, listagem, edição e exclusão (soft delet
 Desenvolvida como desafio técnico para Empresa Mirante, utilizando:
 
 - **Backend:** Java 21 + Spring Boot 3 (Controller, Service, Repository, JPA, Bean Validation, Flyway, Springdoc OpenAPI)
-- **Frontend:** Angular (standalone/CLI >= 12), Angular Material, Reactive Forms
+- **Frontend:** Angular (CLI >= 12), Angular Material, Reactive Forms
 - **Banco de Dados:** PostgreSQL
 - **Infraestrutura:** Docker, Docker Compose
 - **Versionamento:** Git (branches por feature, commits atômicos)
@@ -53,6 +53,9 @@ npm install
 npm start
 ```
 Aplicação: http://localhost:4200
+
+Em desenvolvimento, as requisições para `/api` são encaminhadas para o backend
+em `http://localhost:8080` pelo proxy do Angular.
 
 ### Via Docker Compose
 ```bash
