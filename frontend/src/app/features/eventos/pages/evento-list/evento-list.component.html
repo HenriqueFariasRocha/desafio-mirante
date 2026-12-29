@@ -1,1 +1,60 @@
-<p>evento-list works!</p>
+<div class="cabecalho">
+  <h1>Eventos</h1>
+  <a mat-flat-button color="primary" routerLink="/events/new">Novo evento</a>
+</div>
+
+<div *ngIf="carregando" class="estado" role="status">
+  <mat-spinner diameter="36" aria-label="Carregando eventos"></mat-spinner>
+  <p>Carregando eventos...</p>
+</div>
+
+<div *ngIf="erro && !carregando" class="estado" role="alert">
+  <p>Não foi possível carregar os eventos.</p>
+  <button mat-stroked-button color="primary" type="button" (click)="carregarEventos()">
+    Tentar novamente
+  </button>
+</div>
+
+<ng-container *ngIf="!carregando && !erro">
+  <p *ngIf="eventos.length === 0" class="estado">Nenhum evento encontrado.</p>
+
+  <div *ngIf="eventos.length > 0" class="tabela-container">
+    <table mat-table [dataSource]="eventos">
+      <ng-container matColumnDef="titulo">
+        <th mat-header-cell *matHeaderCellDef>Título</th>
+        <td mat-cell *matCellDef="let evento">{{ evento.titulo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="dataHora">
+        <th mat-header-cell *matHeaderCellDef>Data e hora</th>
+        <td mat-cell *matCellDef="let evento">{{ evento.dataHora | date:'dd/MM/yyyy HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="local">
+        <th mat-header-cell *matHeaderCellDef>Local</th>
+        <td mat-cell *matCellDef="let evento">{{ evento.local }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let evento" class="acoes">
+          <a mat-button color="primary" [routerLink]="['/events', evento.id]">Detalhes</a>
+          <a mat-button [routerLink]="['/events', evento.id, 'edit']">Editar</a>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+    </table>
+  </div>
+
+  <mat-paginator *ngIf="totalEventos > 0"
+    [length]="totalEventos"
+    [pageIndex]="pagina"
+    [pageSize]="tamanhoPagina"
+    [pageSizeOptions]="[5, 10, 20]"
+    [showFirstLastButtons]="true"
+    (page)="mudarPagina($event)"
+    aria-label="Paginação de eventos">
+  </mat-paginator>
+</ng-container>
