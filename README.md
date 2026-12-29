@@ -124,6 +124,32 @@ os containers. Para encerrar, use `docker compose down`. A senha, o usuário e
 o nome do banco são aplicados na inicialização de um volume novo; alterar o
 `.env` posteriormente não atualiza as credenciais do banco já existente.
 
+## Testes
+
+### Backend
+
+É necessário ter o Java 21 instalado. Na raiz do projeto:
+
+```bash
+cd backend
+./mvnw test
+```
+
+Os testes incluem testes unitários do serviço e testes de integração da API
+com banco H2 em memória.
+
+### Frontend
+
+Com Node.js e as dependências instaladas:
+
+```bash
+cd frontend
+npm test
+```
+
+Os testes do Angular usam Karma e precisam de um navegador Chrome ou Chromium
+disponível no ambiente em que o comando é executado.
+
 ## Status do desenvolvimento
 
 Este projeto está sendo construído de forma incremental, com commits atômicos
