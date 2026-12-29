@@ -124,6 +124,36 @@ os containers. Para encerrar, use `docker compose down`. A senha, o usuário e
 o nome do banco são aplicados na inicialização de um volume novo; alterar o
 `.env` posteriormente não atualiza as credenciais do banco já existente.
 
+### Conexão com o DBeaver
+
+Por padrão, o PostgreSQL fica acessível apenas entre os containers.
+Para acessá-lo localmente pelo DBeaver, crie na raiz do projeto o arquivo
+'docker-compose.override.yml':
+
+```yaml
+services:
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
+```
+
+Se o arquivo já existir, acrescente essa configuração sem apagar seu conteúdo.
+Em seguida, aplique a configuração:
+
+```bash
+docker compose up -d
+```
+
+No DBeaver, crie uma conexão PostgreSQL com:
+
+- Host: `localhost`
+- Porta: `5433`
+- Banco: valor de `DB_NAME` no `.env`
+- Usuário: valor de `DB_USER` no `.env`
+- Senha: valor de `DB_PASSWORD` usado na primeira criação do banco
+
+O arquivo `docker-compose.override.yml` é local e não é versionado.
+
 ## Testes
 
 ### Backend
