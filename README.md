@@ -36,7 +36,7 @@ desafio-mirante/
 
 No formulário, a data e hora do evento são informadas até os minutos. Ao salvar
 um evento com segundos já existentes, o formulário os descarta. O PostgreSQL
-armazena a data como `timestamp`; para exibi-la no formato brasileiro:
+armazena a data como timestamp, Caso queira exibir no formato brasileiro, pode utilizar o select abaixo, no banco de dados:
 
 ```sql
 SELECT to_char(data_hora, 'DD-MM-YYYY HH24:MI') AS data_hora
